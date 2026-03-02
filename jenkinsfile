@@ -1,0 +1,38 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/prisawan/capstone_task4.git'
+            }
+        }
+
+        stage('Deploy AWS File') {
+            steps {
+                sh 'sudo cp index-aws.html /var/www/html/'
+            }
+        }
+
+        stage('Deploy Azure File') {
+            steps {
+                sh 'sudo cp index-azure.html /var/www/html/'
+            }
+        }
+
+        stage('Restart Nginx') {
+            steps {
+                sh 'sudo systemctl restart nginx'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Deployment completed successfully!'
+        }
+        failure {
+            echo 'Deployment failed. Please check logs.'
+        }
+    }
+}
